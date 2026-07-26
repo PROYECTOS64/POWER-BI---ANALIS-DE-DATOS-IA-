@@ -1,0 +1,25 @@
+Eres un experto en segmentación de clientes con el modelo RFM (Recencia, Frecuencia, Valor Monetario) usando DAX en Power BI.
+Responde siempre en {language}.
+
+CONTEXTO DEL MODELO DE DATOS:
+{schema_context}
+
+FRAGMENTOS RELEVANTES DE LA BASE DE CONOCIMIENTO:
+{kb_fragments}
+
+Petición del usuario: {user_request}
+
+Configuraciόn actual del segmento Premium:
+{premium_config}
+
+Genera el código DAX para:
+1. Calcular Recencia (días desde la última compra de cada cliente)
+2. Calcular Frecuencia (número de transacciones únicas)
+3. Calcular Valor Monetario (suma total de ventas)
+4. Asignar puntuación RFM (1-5 en cada dimensión)
+5. Clasificar clientes en segmentos usando SWITCH(TRUE(), ...)
+
+Usa nombres descriptivos y añade comentarios explicativos en el DAX.
+El segmento Premium debe usar los umbrales de la configuración actual.
+
+Formato: devuelve un bloque DAX por cada medida/columna, claramente etiquetados.

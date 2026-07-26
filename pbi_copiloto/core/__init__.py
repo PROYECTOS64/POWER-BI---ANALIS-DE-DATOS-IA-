@@ -1,0 +1,1 @@
+# PBI-Copiloto — Core package

@@ -1,0 +1,94 @@
+# PBI-Copiloto — Configuración principal
+# Edita este archivo para ajustar el comportamiento del agente.
+
+app:
+  name: "PBI-Copiloto"
+  version: "0.1.0"
+  language_default: "es"  # idioma por defecto de la interfaz
+  debug: false
+
+# ─── Cascada de proveedores LLM ──────────────────────────────────────────────
+# El router probará los proveedores en el orden listado.
+# Si una api_key está vacía o el proveedor falla/agota cuota, se salta al siguiente.
+llm:
+  cascade:
+    - provider: "gemini"
+      model: "gemini-flash-latest"       # usar Flash/Flash-Lite para máximo uso gratuito
+      enabled: true
+      daily_request_limit: 1500          # límite diario aproximado nivel gratuito
+      rpm_limit: 15                       # requests por minuto
+      tpm_limit: 1000000                  # tokens por minuto
+      reset_hour_utc: 8                  # medianoche hora del Pacífico = 08:00 UTC
+    - provider: "deepseek"
+      model: "deepseek-chat"              # DeepSeek V3/V4 Flash
+      enabled: true
+      credit_alert_threshold_usd: 1.0    # alertar cuando queden menos de $1 USD
+      credit_limit_usd: 0.0              # limite de credito para este proveedor
+      api_base: "https://api.deepseek.com"
+    - provider: "claude"
+      model: "claude-3-5-haiku-20241022" # el más económico de Anthropic
+      enabled: true
+      credit_limit_usd: 0.0
+  
+  # Parámetros comunes
+  temperature: 0.1          # bajo para generación de código DAX
+  max_tokens: 2048
+  timeout_seconds: 30
+
+# ─── Caché semántico ─────────────────────────────────────────────────────────
+cache:
+  similarity_threshold: 0.88   # similitud coseno mínima para considerar hit
+  max_entries: 5000
+  collection_name: "semantic_cache"
+
+# ─── Base de conocimiento (RAG) ───────────────────────────────────────────────
+knowledge:
+  chunk_size: 600          # caracteres por fragmento
+  chunk_overlap: 100       # solapamiento entre fragmentos
+  collection_name: "pbi_knowledge"
+  top_k_fragments: 5       # fragmentos a recuperar por consulta
+  similarity_threshold: 0.5
+  embedding_model: "paraphrase-multilingual-MiniLM-L12-v2"  # local, multilingüe
+
+# ─── Clasificador de intención ────────────────────────────────────────────────
+intent:
+  # Categorías posibles: out_of_scope | cache_rag | requires_llm
+  out_of_scope_keywords:
+    es: ["receta", "película", "música", "fútbol", "clima", "política", "chiste"]
+    en: ["recipe", "movie", "music", "football", "soccer", "weather", "politics", "joke"]
+  # Si la similitud con la KB supera este umbral, responde desde RAG sin LLM
+  rag_confidence_threshold: 0.75
+
+# ─── Segmento Premium (configurable) ─────────────────────────────────────────
+rfm:
+  premium_segment:
+    min_monetary_value: 1000    # gasto mínimo en USD
+    max_recency_days: 30        # compra en los últimos N días
+    description: "Clientes que gastaron más de $1000 y compraron en los últimos 30 días"
+  segments:
+    champions: {r_min: 4, f_min: 4, m_min: 4}
+    loyal: {r_min: 3, f_min: 3, m_min: 3}
+    at_risk: {r_max: 2, f_min: 2}
+    new_customers: {r_min: 4, f_max: 2}
+    lost: {r_max: 1, f_max: 2}
+
+# ─── Conector Power BI ────────────────────────────────────────────────────────
+pbi:
+  level_a:
+    connection_timeout_seconds: 10
+    port_scan_range: [49152, 65535]  # rango de puertos dinámicos de Windows
+  level_c:
+    output_dir: "data/output"
+    script_format: "dax"   # dax | m
+
+# ─── Persistencia ─────────────────────────────────────────────────────────────
+database:
+  path: "data/pbi_copiloto.db"
+
+# ─── Rutas ────────────────────────────────────────────────────────────────────
+paths:
+  knowledge_docx: "data/knowledge/ANALISIS_DE_DATOS_DE_POWER_BI.docx"
+  sample_data: "data/sample"
+  chroma_db: "data/chroma_db"
+  output: "data/output"
+  prompts: "config/prompts"

@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+.env
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Streamlit
+.streamlit/
+
+# Data y archivos temporales
+pbi_copiloto/data/*.db
+pbi_copiloto/data/*.csv
+pbi_copiloto/data/*.xlsx
+pbi_copiloto/data/*.xls
+pbi_copiloto/data/uploads/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Modelos ML / embeddings
+*.bin
+*.pkl
+*.pt
+*.onnx
+pbi_copiloto/data/kb_index/
